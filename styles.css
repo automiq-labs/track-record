@@ -244,3 +244,63 @@ main{padding-top:8px;padding-bottom:40px}
   .seg button{padding:8px 4px;font-size:13px}
   .seg button small{display:none}
 }
+
+/* period picker (phones only) */
+.yearpick{display:none}
+@media (max-width:640px){
+  .seg{display:none!important}
+  .yearbar{position:sticky;top:var(--top-h,86px);background:rgba(247,248,250,.94)}
+  .yearpick{display:flex;align-items:center;gap:10px;padding:8px 0}
+  .yearpick span{font-size:12.5px;color:var(--muted);font-weight:500;flex-shrink:0}
+  .yearpick select{flex:1;min-width:0;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:500;color:var(--ink);padding:0 32px 0 12px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M6 8l4 4 4-4' fill='none' stroke='%236b7686' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:16px}
+  /* calmer header */
+  .top-inner{gap:4px;padding:8px 16px 6px}
+  .brand-mark svg{width:24px;height:24px}
+  .brand-name{font-size:15px}
+  .tabs a{padding:6px 9px}
+  /* calmer content */
+  .hero{padding:18px 0 14px}
+  .eyebrow{display:none}
+  .headline{font-size:23px;line-height:1.25}
+  .sub{font-size:13.5px;margin-top:8px;color:var(--muted)}
+  .kpis{gap:10px;margin-bottom:12px}
+  .kpi{padding:12px 14px;border-radius:14px}
+  .kpi-label{font-size:12px}
+  .kpi-value{font-size:22px;margin:4px 0 1px}
+  .kpi-foot{font-size:11.5px;line-height:1.35}
+  .card{padding:16px;border-radius:14px;margin-bottom:12px}
+  .grid-2{gap:12px;margin-bottom:12px}
+  .card-title{font-size:15px}
+  .card-note{font-size:12.5px;margin-bottom:10px}
+  .lakh-big{font-size:30px;margin-top:8px}
+  .lakh-stats{gap:8px;margin:14px 0 6px;padding-top:12px}
+  .lakh-stats .v{font-size:15px}
+  .lakh-stats .l{font-size:11.5px}
+  .fine{font-size:11.5px}
+  .legend li{font-size:13px}
+  .pred-big b{font-size:32px}
+}
+
+@media (max-width:640px){ .pctx{display:none} }
+
+.market{align-items:center}
+.mk-label{font-size:12px;color:var(--muted);font-weight:500;margin-right:4px}
+.mk-grid{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:640px){
+  .market{display:block}
+  .mk-label{display:block;margin:0 0 8px}
+  .mk-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .mk-grid .chip{text-align:center;padding:5px 4px;font-size:12px}
+  .chart.tall{height:230px}
+  .chart.donut{height:180px}
+  .consistency .big{font-size:16px}
+  .donut-wrap{gap:4px}
+}
+
+@media (max-width:640px){
+  .call > button{padding:12px 14px;gap:6px 10px}
+  .call .stock{font-size:14px}
+  .call .meta,.call .lv{font-size:12px}
+  .calls{gap:6px}
+  .tag{font-size:10.5px;padding:2px 7px}
+}

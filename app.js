@@ -42,9 +42,10 @@
     'Cancelled by adviser': 'Not counted: cancelled by the adviser',
   };
   const resultText = (r) => RESULT_TEXT[r] || r;
+  const small = () => window.innerWidth <= 640;
 
   // ---------- state ----------
-  const state = { page: 'overview', fy: 'ALL', data: null, detail: null, shown: 40 };
+  const state = { page: 'overview', fy: 'ALL', data: null, detail: null, shown: (window.innerWidth <= 640 ? 20 : 40) };
   const charts = {};
 
   // ---------- helpers ----------
@@ -103,8 +104,8 @@
     clear(node);
     node.appendChild(kpi('Calls given', fmtInt(m.n), state.fy === 'ALL' ? 'Jul 2021 to Nov 2026' : FY_LABEL[state.fy][2]));
     node.appendChild(kpi('Made money', pct(m.rate), fmtInt(m.conv) + ' of ' + fmtInt(m.n) + ' calls', true));
-    node.appendChild(kpi('Hit their target', pct(m.hitRate), fmtInt(m.hit) + ' of ' + fmtInt(m.withT) + ' with a target'));
-    node.appendChild(kpi('Typical time to target', daysText(m.medDays), 'Median, for calls that hit target'));
+    node.appendChild(kpi('Hit their target', pct(m.hitRate), fmtInt(m.hit) + ' of ' + fmtInt(m.withT) + ' calls'));
+    node.appendChild(kpi('Typical time to target', daysText(m.medDays), 'Median'));
   }
 
   function renderLakh(node, m, who) {
@@ -116,11 +117,11 @@
     node.appendChild(el('p', 'lakh-line', 'Total gain across ' + fmtInt(m.lN) + ' calls, before costs.'));
     const st = el('div', 'lakh-stats');
     const add = (l, v) => { const w = el('div'); w.appendChild(el('p', 'l', l)); w.appendChild(el('p', 'v', v)); st.appendChild(w); };
-    add('Average per call', rupees(m.lAvg * 1000) + ' (' + signed(m.lAvg) + ')');
+    add('Average per call', rupees(m.lAvg * 1000)); st.firstChild.lastChild.appendChild(el('span', 'pctx', ' (' + signed(m.lAvg) + ')'));
     add('Calls with a gain', fmtInt(m.lWin));
     add('Calls with a loss', fmtInt(m.lLoss));
     node.appendChild(st);
-    node.appendChild(el('p', 'fine', 'Exits at the target, the booked price, the stop-loss or the price at the end of the checking window. A 2% gain is assumed where profit was booked without a price. Brokerage, taxes and MTF interest are not included.'));
+    node.appendChild(el('p', 'fine', 'Before brokerage, taxes and MTF interest. Where profit was booked without a price, a 2% gain is assumed. Full method under How we measure.'));
   }
 
   // ---------- charts ----------
@@ -201,7 +202,7 @@
   function valText(a, b) { const s = document.createDocumentFragment(); const x = el('b', null, a); s.appendChild(x); s.append(' ' + b); return s; }
 
   function sectorRows(node, rows, limit = 8) {
-    clear(node);
+    clear(node); if (small()) limit = 6;
     const m = {}; rows.forEach((c) => { (m[c.sec] = m[c.sec] || []).push(c); });
     const list = Object.entries(m).filter(([k]) => k && k !== 'Other').map(([k, v]) => ({ k, n: v.length, y: v.filter((c) => c.c === 'Yes').length }))
       .sort((a, b) => b.n - a.n).slice(0, limit);
@@ -210,7 +211,7 @@
     list.forEach((s) => node.appendChild(barRow(s.k, valText(Math.round(s.y / s.n * 100) + '%', 'of ' + s.n + ' calls'), [[s.y / max, 'g'], [(s.n - s.y) / max, 'r']])));
   }
   function stockRows(node, rows, limit = 8) {
-    clear(node);
+    clear(node); if (small()) limit = 6;
     const m = {}; rows.forEach((c) => { const k = c.s; (m[k] = m[k] || []).push(c); });
     const list = Object.entries(m).map(([k, v]) => ({ k, n: v.length, y: v.filter((c) => c.c === 'Yes').length })).filter((s) => s.n >= 2)
       .sort((a, b) => b.n - a.n || b.y - a.y).slice(0, limit);
@@ -237,14 +238,16 @@
     rateChart('ov-trend', rows);
     // market context
     const mk = clear($('#ov-market')); const N = state.data.meta.nifty;
-    const fys = state.fy === 'ALL' ? FY : [state.fy];
-    fys.forEach((f) => {
-      const ch = el('span', 'chip'); const mm = metrics(sel({ fy: f }));
-      ch.append((state.fy === 'ALL' ? f : 'Nifty in ' + FY_LABEL[f][0]) + (state.fy === 'ALL' ? ' · Nifty ' : ' '));
-      const v = el('b', N[f].pct >= 0 ? 'up' : 'dn', signed(N[f].pct)); ch.appendChild(v);
-      if (state.fy !== 'ALL') ch.append(' · our calls made money ' + pct(mm.rate));
-      mk.appendChild(ch);
-    });
+    if (state.fy === 'ALL') {
+      mk.appendChild(el('span', 'mk-label', 'Nifty in the same year'));
+      const g = el('div', 'mk-grid');
+      FY.forEach((f) => { const ch = el('span', 'chip'); ch.append(f + ' '); ch.appendChild(el('b', N[f].pct >= 0 ? 'up' : 'dn', signed(N[f].pct))); g.appendChild(ch); });
+      mk.appendChild(g);
+    } else {
+      const f = state.fy; const ch = el('span', 'chip');
+      ch.append('Nifty in ' + FY_LABEL[f][0] + ' '); ch.appendChild(el('b', N[f].pct >= 0 ? 'up' : 'dn', signed(N[f].pct)));
+      ch.append(' · our calls made money ' + pct(metrics(sel({ fy: f })).rate)); mk.appendChild(ch);
+    }
     // consistency (months with a net gain in the ₹1 lakh test)
     const cons = clear($('#ov-consistency'));
     const months = [...new Set(rows.map((c) => c.d.slice(0, 7)))].sort();
@@ -302,7 +305,7 @@
     if (m.n && note) note.remove();
     // notable
     const nl = clear($('#my-notable'));
-    const corr = P.filter((p) => p.v === 'Correct' && p.cat !== 'Macro/events').sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5);
+    const corr = P.filter((p) => p.v === 'Correct' && p.cat !== 'Macro/events').sort((a, b) => b.d.localeCompare(a.d)).slice(0, small() ? 3 : 5);
     if (!corr.length) nl.appendChild(el('li', null, 'No correct views to show in this period.'));
     corr.forEach((p) => {
       const li = el('li'); const tt = el('p', 't'); tt.appendChild(el('span', 'tag ok', 'Came true')); tt.append(p.p); li.appendChild(tt);
@@ -367,6 +370,7 @@
     document.querySelectorAll('.tabs a').forEach((a) => { if (a.dataset.page === state.page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     $('#yearbar').hidden = !['overview', 'raghav', 'mayur'].includes(state.page);
     document.querySelectorAll('#yearseg button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.fy === state.fy)));
+    const ysel = $('#yearsel'); if (ysel) ysel.value = state.fy;
     if (!state.data) return;
     if (state.page === 'overview') renderOverview();
     else if (state.page === 'raghav') renderRaghav();
@@ -389,6 +393,10 @@
       bt.addEventListener('click', () => { state.fy = k; render(); });
       seg.appendChild(bt);
     });
+    const ys = $('#yearsel');
+    ys.appendChild(new Option('All time · Jul 2021 to Nov 2026', 'ALL'));
+    FY.forEach((f) => ys.appendChild(new Option(FY_LABEL[f][0] + ' · ' + FY_LABEL[f][1], f)));
+    ys.addEventListener('change', () => { state.fy = ys.value; render(); });
     const fsel = $('#cl-fy'); fsel.appendChild(new Option('All years', ''));
     FY.forEach((f) => fsel.appendChild(new Option(FY_LABEL[f][0], f)));
   }
@@ -396,8 +404,8 @@
   function init() {
     syncTop(); window.addEventListener('resize', syncTop); if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTop);
     buildYearBar();
-    ['cl-q', 'cl-who', 'cl-fy', 'cl-res'].forEach((id) => $('#' + id).addEventListener(id === 'cl-q' ? 'input' : 'change', () => { state.shown = 40; renderCalls(); }));
-    $('#cl-more').addEventListener('click', () => { state.shown += 40; renderCalls(); });
+    ['cl-q', 'cl-who', 'cl-fy', 'cl-res'].forEach((id) => $('#' + id).addEventListener(id === 'cl-q' ? 'input' : 'change', () => { state.shown = small() ? 20 : 40; renderCalls(); }));
+    $('#cl-more').addEventListener('click', () => { state.shown += small() ? 20 : 40; renderCalls(); });
     window.addEventListener('hashchange', fromHash);
     let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => Object.values(charts).forEach((c) => c && c.resize()), 120); });
     fetch('data/data.json').then((r) => r.json()).then((d) => {
