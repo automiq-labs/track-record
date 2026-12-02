@@ -125,7 +125,7 @@
 
   // ---------- charts ----------
   const baseText = { fontFamily: 'Inter, system-ui, sans-serif', color: C.muted };
-  const tooltipStyle = { backgroundColor: '#fff', borderColor: '#e7e9ee', borderWidth: 1, padding: [8, 10], textStyle: { color: C.ink, fontSize: 12.5, fontFamily: 'Inter, system-ui, sans-serif' }, extraCssText: 'box-shadow:0 8px 24px rgba(15,27,45,.12);border-radius:10px;' };
+  const tooltipStyle = { confine: true, backgroundColor: '#fff', borderColor: '#e7e9ee', borderWidth: 1, padding: [8, 10], textStyle: { color: C.ink, fontSize: 12.5, fontFamily: 'Inter, system-ui, sans-serif' }, extraCssText: 'box-shadow:0 8px 24px rgba(15,27,45,.12);border-radius:10px;' };
   function chart(id) {
     const node = document.getElementById(id); if (!node || !window.echarts) return null;
     if (!charts[id] || charts[id].getDom() !== node) charts[id] = echarts.init(node, null, { renderer: 'svg' });
@@ -166,10 +166,10 @@
       animationDuration: 500, textStyle: baseText, grid: { left: 8, right: 8, top: 24, bottom: 8, containLabel: true },
       tooltip: Object.assign({ trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(30,58,95,.05)' } },
         formatter: (ps) => { const p = ps[0]; const v = vals[p.dataIndex]; return p.axisValue + '<br><b>' + (v.value == null ? '—' : v.value.toFixed(0) + '%') + '</b> made money<br>' + fmtInt(v.conv) + ' of ' + fmtInt(v.n) + ' calls'; } }, tooltipStyle),
-      xAxis: { type: 'category', data: P.map((p) => p.label), axisLine: { lineStyle: { color: '#e7e9ee' } }, axisTick: { show: false }, axisLabel: { color: C.muted, fontSize: 12 } },
+      xAxis: { type: 'category', data: P.map((p) => p.label), axisLine: { lineStyle: { color: '#e7e9ee' } }, axisTick: { show: false }, axisLabel: { color: C.muted, fontSize: 12, hideOverlap: true, interval: P.length <= 6 ? 0 : 'auto' } },
       yAxis: { type: 'value', min: 0, max: 100, interval: 25, axisLabel: { formatter: '{value}%', color: '#9aa3af', fontSize: 11 }, splitLine: { lineStyle: { color: C.line } } },
       series: [{ type: 'bar', data: vals.map((v) => v.value), barMaxWidth: 42, itemStyle: { color: C.green, borderRadius: [6, 6, 0, 0] },
-        label: { show: true, position: 'top', formatter: (p) => p.value == null ? '' : Math.round(p.value) + '%', color: C.ink, fontSize: 12, fontWeight: 600 } }],
+        label: { show: P.length <= 8 || window.innerWidth > 640, position: 'top', formatter: (p) => p.value == null ? '' : Math.round(p.value) + '%', color: C.ink, fontSize: window.innerWidth > 640 ? 12 : 10.5, fontWeight: 600 } }],
     }, true);
   }
 
@@ -392,7 +392,9 @@
     const fsel = $('#cl-fy'); fsel.appendChild(new Option('All years', ''));
     FY.forEach((f) => fsel.appendChild(new Option(FY_LABEL[f][0], f)));
   }
+  function syncTop() { const t = document.querySelector('.top'); if (t) document.documentElement.style.setProperty('--top-h', t.getBoundingClientRect().height + 'px'); }
   function init() {
+    syncTop(); window.addEventListener('resize', syncTop); if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncTop);
     buildYearBar();
     ['cl-q', 'cl-who', 'cl-fy', 'cl-res'].forEach((id) => $('#' + id).addEventListener(id === 'cl-q' ? 'input' : 'change', () => { state.shown = 40; renderCalls(); }));
     $('#cl-more').addEventListener('click', () => { state.shown += 40; renderCalls(); });

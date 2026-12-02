@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg-soft);color:var(--ink);font-family:var(--font)
 .tabs a:focus-visible,.seg button:focus-visible,.btn:focus-visible,.select:focus-visible,summary:focus-visible{outline:2px solid var(--navy-2);outline-offset:2px}
 
 /* year bar */
-.yearbar{position:sticky;top:64px;z-index:15;background:rgba(247,248,250,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2)}
+.yearbar{position:sticky;top:var(--top-h,64px);z-index:15;background:rgba(247,248,250,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line-2)}
 .seg{display:flex;gap:6px;padding:10px 0;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
 .seg button{border:1px solid var(--line);background:#fff;color:var(--ink-2);font:inherit;font-size:13px;font-weight:500;padding:7px 14px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:all .15s}
@@ -93,7 +93,7 @@ main{padding-top:8px;padding-bottom:40px}
 
 /* market chips */
 .market{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chip{border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--ink-2);background:var(--bg-soft)}
+.chip{border:1px solid var(--line);border-radius:12px;padding:5px 11px;font-size:12.5px;color:var(--ink-2);background:var(--bg-soft)}
 .chip b{font-weight:600}
 .chip .up{color:var(--green)} .chip .dn{color:var(--red)}
 
@@ -198,8 +198,7 @@ main{padding-top:8px;padding-bottom:40px}
 }
 @media (max-width:640px){
   .wrap{padding:0 16px}
-  .top-inner{height:auto;flex-direction:column;align-items:stretch;gap:6px;padding:10px 0 8px}
-  .yearbar{top:94px}
+  .top-inner{height:auto;flex-direction:column;align-items:stretch;gap:6px;padding:10px 16px 8px}
   .hero{padding:24px 0 16px}
   .kpi{padding:14px}
   .kpi-value{font-size:24px}
@@ -233,3 +232,15 @@ main{padding-top:8px;padding-bottom:40px}
 .credit{color:var(--faint);font-size:12px;margin:4px 0 0}
 .credit a{color:var(--muted);text-decoration:none;font-weight:500;border-bottom:1px solid var(--line)}
 .credit a:hover{color:var(--navy);border-color:var(--navy-2)}
+/* year selector: always fully visible */
+@media (min-width:641px) and (max-width:1099px){
+  .seg{overflow:visible}
+  .seg button{flex:1 1 0;min-width:0;padding:7px 4px}
+}
+@media (min-width:641px) and (max-width:879px){ .seg button small{display:none} .seg button{padding:9px 4px} }
+@media (max-width:640px){
+  .yearbar{position:static}
+  .seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible}
+  .seg button{padding:8px 4px;font-size:13px}
+  .seg button small{display:none}
+}
